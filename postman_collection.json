@@ -1,0 +1,473 @@
+{
+  "info": {
+    "name": "BCX Finance API",
+    "description": "Collection Postman complète – MVP Fintech BCX Finance\n\nVariables d'environnement requises :\n- base_url : ex. http://localhost:8000/api/v1\n- token : rempli automatiquement après login\n- refresh_token : rempli automatiquement après login\n- business_id : rempli après création d'une entreprise\n- category_id : rempli après création d'une catégorie",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "bcx-finance-collection-v1"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000/api/v1", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "refresh_token", "value": "", "type": "string" },
+    { "key": "business_id", "value": "", "type": "string" },
+    { "key": "category_id", "value": "", "type": "string" },
+    { "key": "client_id", "value": "", "type": "string" },
+    { "key": "transaction_id", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().data;",
+                  "  pm.collectionVariables.set('token', data.access_token);",
+                  "  pm.collectionVariables.set('refresh_token', data.refresh_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Fatou Diallo\",\n  \"telephone\": \"+22670000001\",\n  \"email\": \"fatou@example.com\",\n  \"password\": \"SecurePass123!\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().data;",
+                  "  pm.collectionVariables.set('token', data.access_token);",
+                  "  pm.collectionVariables.set('refresh_token', data.refresh_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telephone\": \"+22670000001\",\n  \"password\": \"SecurePass123!\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().data;",
+                  "  pm.collectionVariables.set('token', data.access_token);",
+                  "  pm.collectionVariables.set('refresh_token', data.refresh_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/refresh", "host": ["{{base_url}}"], "path": ["auth", "refresh"] }
+          }
+        },
+        {
+          "name": "Get Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/users/me", "host": ["{{base_url}}"], "path": ["users", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Businesses (Entreprises)",
+      "item": [
+        {
+          "name": "Créer une entreprise",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('business_id', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Ma Boutique Ouaga\",\n  \"secteur\": \"Commerce général\",\n  \"ville\": \"Ouagadougou\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/businesses", "host": ["{{base_url}}"], "path": ["businesses"] }
+          }
+        },
+        {
+          "name": "Lister mes entreprises",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/businesses", "host": ["{{base_url}}"], "path": ["businesses"] }
+          }
+        },
+        {
+          "name": "Détail d'une entreprise",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}"] }
+          }
+        },
+        {
+          "name": "Modifier une entreprise",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Ma Boutique Ouaga (modifiée)\",\n  \"secteur\": \"Alimentation\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}"] }
+          }
+        },
+        {
+          "name": "Supprimer une entreprise (Soft Delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories (SYSCOHADA)",
+      "item": [
+        {
+          "name": "Créer une catégorie",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('category_id', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"70\",\n  \"nom\": \"Ventes de marchandises\",\n  \"type\": \"income\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/categories", "host": ["{{base_url}}"], "path": ["categories"] }
+          }
+        },
+        {
+          "name": "Lister les catégories",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/categories", "host": ["{{base_url}}"], "path": ["categories"] }
+          }
+        },
+        {
+          "name": "Modifier une catégorie",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Ventes détail\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/categories/{{category_id}}", "host": ["{{base_url}}"], "path": ["categories", "{{category_id}}"] }
+          }
+        },
+        {
+          "name": "Supprimer une catégorie",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/categories/{{category_id}}", "host": ["{{base_url}}"], "path": ["categories", "{{category_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clients",
+      "item": [
+        {
+          "name": "Créer un client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('client_id', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Aminata Sawadogo\",\n  \"telephone\": \"+22675000001\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}/clients", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}", "clients"] }
+          }
+        },
+        {
+          "name": "Lister les clients",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}/clients", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}", "clients"] }
+          }
+        },
+        {
+          "name": "Détail d'un client",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}/clients/{{client_id}}", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}", "clients", "{{client_id}}"] }
+          }
+        },
+        {
+          "name": "Modifier un client",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telephone\": \"+22675000099\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}/clients/{{client_id}}", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}", "clients", "{{client_id}}"] }
+          }
+        },
+        {
+          "name": "Supprimer un client (Soft Delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}/clients/{{client_id}}", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}", "clients", "{{client_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Créer une transaction (Income)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('transaction_id', pm.response.json().data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client_transaction_id\": \"550e8400-e29b-41d4-a716-446655440001\",\n  \"category_id\": \"{{category_id}}\",\n  \"client_id\": \"{{client_id}}\",\n  \"type\": \"income\",\n  \"amount\": \"75000.00\",\n  \"description\": \"Vente de riz 50kg\",\n  \"payment_method\": \"cash\",\n  \"payment_status\": \"completed\",\n  \"transaction_date\": \"2025-01-15\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}/transactions", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}", "transactions"] }
+          }
+        },
+        {
+          "name": "Créer une transaction (Expense)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client_transaction_id\": \"550e8400-e29b-41d4-a716-446655440002\",\n  \"category_id\": \"{{category_id}}\",\n  \"type\": \"expense\",\n  \"amount\": \"15000.00\",\n  \"description\": \"Achat emballages\",\n  \"payment_method\": \"mobile_money\",\n  \"transaction_date\": \"2025-01-15\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}/transactions", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}", "transactions"] }
+          }
+        },
+        {
+          "name": "Lister les transactions (avec filtres)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/businesses/{{business_id}}/transactions?type=income&skip=0&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["businesses", "{{business_id}}", "transactions"],
+              "query": [
+                { "key": "type", "value": "income", "description": "Filtrer: income | expense" },
+                { "key": "skip", "value": "0" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Détail d'une transaction",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}/transactions/{{transaction_id}}", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}", "transactions", "{{transaction_id}}"] }
+          }
+        },
+        {
+          "name": "Modifier une transaction",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": \"80000.00\",\n  \"description\": \"Vente de riz 50kg (corrigée)\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}/transactions/{{transaction_id}}", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}", "transactions", "{{transaction_id}}"] }
+          }
+        },
+        {
+          "name": "Supprimer une transaction (Soft Delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}/transactions/{{transaction_id}}", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}", "transactions", "{{transaction_id}}"] }
+          }
+        },
+        {
+          "name": "Calculer le solde",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}/transactions/balance", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}", "transactions", "balance"] }
+          }
+        },
+        {
+          "name": "Synchronisation batch (Offline First)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactions\": [\n    {\n      \"client_transaction_id\": \"660e8400-e29b-41d4-a716-446655440010\",\n      \"category_id\": \"{{category_id}}\",\n      \"type\": \"income\",\n      \"amount\": \"25000.00\",\n      \"transaction_date\": \"2025-01-20\"\n    },\n    {\n      \"client_transaction_id\": \"660e8400-e29b-41d4-a716-446655440011\",\n      \"category_id\": \"{{category_id}}\",\n      \"type\": \"expense\",\n      \"amount\": \"5000.00\",\n      \"description\": \"Transport marché\",\n      \"payment_method\": \"cash\",\n      \"transaction_date\": \"2025-01-21\"\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}/sync/transactions", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}", "sync", "transactions"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports (Rapports)",
+      "item": [
+        {
+          "name": "Résumé financier global",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}/reports/summary", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}", "reports", "summary"] }
+          }
+        },
+        {
+          "name": "Rapport mensuel détaillé",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/businesses/{{business_id}}/reports/monthly", "host": ["{{base_url}}"], "path": ["businesses", "{{business_id}}", "reports", "monthly"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "http://localhost:8000/health", "host": ["http://localhost:8000"], "path": ["health"] }
+          }
+        }
+      ]
+    }
+  ]
+}

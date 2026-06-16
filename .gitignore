@@ -1,0 +1,64 @@
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+*.spec
+
+# ── Environnements virtuels ───────────────────────────────────────────────────
+.venv/
+venv/
+env/
+.env
+# Ne pas ignorer .env.example (template public)
+!.env.example
+
+# ── Secrets / Variables sensibles ────────────────────────────────────────────
+*.pem
+*.key
+*.p12
+secrets/
+
+# ── Base de données locale ───────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Alembic cache ───────────────────────────────────────────────────────────
+alembic/__pycache__/
+
+# ── Tests / Coverage ─────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.cover
+.hypothesis/
+
+# ── Linting / Formatting ─────────────────────────────────────────────────────
+.ruff_cache/
+.mypy_cache/
+
+# ── IDE / Éditeurs ───────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── Docker ───────────────────────────────────────────────────────────────────
+docker-compose.override.yml
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Docs ─────────────────────────────────────────────────────────────────────
+docs/

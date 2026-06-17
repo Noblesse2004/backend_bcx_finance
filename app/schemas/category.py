@@ -1,5 +1,6 @@
 from typing import Literal
 from pydantic import BaseModel
+from uuid import UUID
 
 
 class CategoryCreate(BaseModel):
@@ -14,7 +15,7 @@ class CategoryUpdate(BaseModel):
 
 
 class CategoryResponse(BaseModel):
-    id: str
+    id: UUID
     code: str
     nom: str
     type: str

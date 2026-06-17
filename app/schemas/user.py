@@ -1,5 +1,6 @@
 from pydantic import BaseModel, EmailStr, field_validator
 import re
+from uuid import UUID
 
 
 class UserRegister(BaseModel):
@@ -22,7 +23,7 @@ class UserLogin(BaseModel):
 
 
 class UserResponse(BaseModel):
-    id: str
+    id: UUID
     nom: str
     telephone: str
     email: str | None

@@ -37,11 +37,11 @@ class TransactionUpdate(BaseModel):
 
 
 class TransactionResponse(BaseModel):
-    id: str
-    client_transaction_id: str
-    business_id: str
-    category_id: str
-    client_id: str | None
+    id: uuid.UUID
+    client_transaction_id: uuid.UUID
+    business_id: uuid.UUID
+    category_id: uuid.UUID
+    client_id: uuid.UUID | None
     type: str
     amount: Decimal
     description: str | None
@@ -54,7 +54,7 @@ class TransactionResponse(BaseModel):
 
 
 class BalanceResponse(BaseModel):
-    business_id: str
+    business_id: uuid.UUID
     total_revenus: Decimal
     total_depenses: Decimal
     solde: Decimal

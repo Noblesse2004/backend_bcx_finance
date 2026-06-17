@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from uuid import UUID
 
 
 class ClientCreate(BaseModel):
@@ -12,8 +13,8 @@ class ClientUpdate(BaseModel):
 
 
 class ClientResponse(BaseModel):
-    id: str
-    business_id: str
+    id: UUID
+    business_id: UUID
     nom: str
     telephone: str | None
 

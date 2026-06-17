@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from uuid import UUID
 
 
 class BusinessCreate(BaseModel):
@@ -14,8 +15,8 @@ class BusinessUpdate(BaseModel):
 
 
 class BusinessResponse(BaseModel):
-    id: str
-    owner_id: str
+    id: UUID
+    owner_id: UUID
     nom: str
     secteur: str | None
     ville: str | None

@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import raise_conflict, raise_not_found
@@ -15,7 +16,11 @@ class BusinessService:
     async def create(self, owner_id: UUID, data: BusinessCreate) -> BusinessResponse:
         """Crée une nouvelle entreprise pour l'utilisateur connecté."""
         business = Business(owner_id=owner_id, **data.model_dump())
-        business = await self.repo.save(business)
+        try:
+            business = await self.repo.save(business)
+        except IntegrityError:
+            await self.repo.session.rollback()
+            raise_conflict("Cette entreprise existe déjà")
         return BusinessResponse.model_validate(business)
 
     async def list(self, owner_id: UUID) -> list[BusinessResponse]:

@@ -1,3 +1,4 @@
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import raise_conflict, raise_unauthorized
@@ -30,7 +31,11 @@ class AuthService:
             email=data.email,
             password_hash=hash_password(data.password),
         )
-        user = await self.repo.save(user)
+        try:
+            user = await self.repo.save(user)
+        except IntegrityError:
+            await self.repo.session.rollback()
+            raise_conflict("Un utilisateur avec ces informations existe déjà")
         return self._build_tokens(user)
 
     async def login(self, data: UserLogin) -> TokenResponse:

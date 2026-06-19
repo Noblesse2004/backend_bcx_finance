@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import raise_conflict, raise_not_found
@@ -17,7 +18,11 @@ class CategoryService:
         if await self.repo.get_by_code(data.code):
             raise_conflict(f"Le code {data.code} existe déjà")
         category = AccountingCategory(**data.model_dump())
-        category = await self.repo.save(category)
+        try:
+            category = await self.repo.save(category)
+        except IntegrityError:
+            await self.repo.session.rollback()
+            raise_conflict("Cette catégorie existe déjà")
         return CategoryResponse.model_validate(category)
 
     async def list(self) -> list[CategoryResponse]:

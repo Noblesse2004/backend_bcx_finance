@@ -17,14 +17,6 @@ class TransactionRepository(BaseRepository[Transaction]):
         )
         return result.scalar_one_or_none()
 
-    async def get_by_client_transaction_id_for_update(self, client_transaction_id: UUID) -> Transaction | None:
-        """Requête avec verrou pessimiste SELECT FOR UPDATE pour éviter les doublons concurrents."""
-        result = await self.session.execute(
-            select(Transaction)
-            .where(Transaction.client_transaction_id == client_transaction_id)
-            .with_for_update(skip_locked=False)
-        )
-        return result.scalar_one_or_none()
 
     async def get_by_business(
         self,

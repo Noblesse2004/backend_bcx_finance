@@ -1,9 +1,10 @@
 from decimal import Decimal
 from uuid import UUID
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import raise_not_found
+from app.core.exceptions import raise_conflict, raise_not_found
 from app.models.transaction import Transaction
 from app.repositories.business import BusinessRepository
 from app.repositories.transaction import TransactionRepository
@@ -33,7 +34,11 @@ class TransactionService:
             sync_status="synced",
             **data.model_dump(),
         )
-        transaction = await self.repo.save(transaction)
+        try:
+            transaction = await self.repo.save(transaction)
+        except IntegrityError:
+            await self.repo.session.rollback()
+            raise_conflict("Cette transaction existe déjà")
         return TransactionResponse.model_validate(transaction)
 
     async def list(
@@ -86,30 +91,33 @@ class TransactionService:
         """Synchronise un lot de transactions en mode idempotent.
 
         Chaque transaction est traitée dans un savepoint isolé.
-        SELECT FOR UPDATE garantit l'absence de doublons sous charge concurrente.
         """
         await self._assert_business_owned(business_id, owner_id)
         created = skipped = errors = 0
 
         for item in payload.transactions:
-            try:
-                # Verrou pessimiste : évite les doublons en contexte concurrent
-                existing = await self.repo.get_by_client_transaction_id_for_update(
-                    item.client_transaction_id
-                )
-                if existing:
-                    skipped += 1
-                    continue
+            existing = await self.repo.get_by_client_transaction_id(
+                item.client_transaction_id
+            )
+            if existing:
+                skipped += 1
+                continue
 
-                transaction = Transaction(
-                    business_id=business_id,
-                    sync_status="synced",
-                    **item.model_dump(),
-                )
-                await self.repo.save(transaction)
-                created += 1
+            try:
+                # Isolation de l'insertion dans un SAVEPOINT
+                async with self.repo.session.begin_nested():
+                    transaction = Transaction(
+                        business_id=business_id,
+                        sync_status="synced",
+                        **item.model_dump(),
+                    )
+                    await self.repo.save(transaction)
+                    created += 1
+            except IntegrityError:
+                # Doublon concurrent : la transaction existe déjà
+                skipped += 1
             except Exception:
-                # On continue le lot même en cas d'erreur sur un item
+                # Autre erreur, on l'isole et on continue
                 errors += 1
 
         return SyncBatchResponse(created=created, skipped=skipped, errors=errors)

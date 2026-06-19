@@ -1,9 +1,10 @@
 # BCX Finance – Backend API
 
-> MVP Fintech pour PME africaines · FastAPI · PostgreSQL 16 · Docker
-
----
-
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.111-green)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
 ## Présentation
 
 **BCX Finance** permet à une commerçante de digitaliser ses transactions quotidiennes et de générer des données financières fiables exploitables par des institutions bancaires.
@@ -23,6 +24,41 @@
 | Tests pytest | ✅ |
 
 ---
+
+## 🎯 Contexte
+
+Ce projet a été réalisé dans le cadre du concours **Fintech Apprentice Africa**.
+
+Le besoin identifié est celui d'une commerçante burkinabè qui gère ses activités sur papier et ne dispose pas de données financières structurées.
+
+L'objectif est de transformer des opérations quotidiennes en historique financier exploitable par les institutions bancaires afin de faciliter l'accès au crédit.
+
+Le backend est conçu selon une approche **Offline First**, adaptée aux contraintes de faible bande passante et de connectivité intermittente.
+
+## 🌳 Branching Strategy
+
+Le projet suit une organisation inspirée de Git Flow.
+
+```
+
+main
+│
+├── develop
+│
+├── feature/xxx
+
+
+```
+
+### Description
+
+| Branche | Description |
+|----------------|--------------------------------|
+| main | Version stable |
+| develop | Branche d'intégration |
+| feature/* | Développement d'une fonctionnalité ou resolution d'une erreur |
+
+Les corrections de concurrence et les améliorations de robustesse sont développées dans des branches dédiées avant intégration.
 
 ## 🚀 Lancement en moins de 5 minutes
 
@@ -193,7 +229,7 @@ API Routers (aucune logique métier)
   ↓
 Service Layer (logique métier, transactions ACID)
   ↓
-Repository Layer (accès données, SELECT FOR UPDATE)
+Repository Layer (accès données)
   ↓
 SQLAlchemy 2.x (async)
   ↓
@@ -203,6 +239,51 @@ PostgreSQL 16
 **Principes respectés** : Clean Architecture · Repository Pattern · Service Layer · SOLID · Offline First · Idempotence via `client_transaction_id`
 
 ---
+## 📶 Offline First
+
+Le backend est conçu pour fonctionner avec une application mobile Offline First.
+
+Principes :
+
+- stockage local côté mobile (SQLite)
+- synchronisation différée par batch
+- identifiant client_transaction_id
+- synchronisation idempotente
+- prévention des doublons
+- calcul du solde côté serveur
+
+Cette approche permet de limiter la consommation de bande passante et de garantir le fonctionnement même en cas de connexion intermittente.
+
+## 🔐 Sécurité
+
+L'API applique plusieurs bonnes pratiques :
+
+- Authentification JWT (Access + Refresh)
+- Hash Argon2
+- Validation Pydantic v2
+- Soft Delete
+- UUID sur toutes les entités
+- Transactions ACID PostgreSQL
+- Gestion des IntegrityError
+- Synchronisation idempotente
+- Pool de connexions configuré
+- Savepoints PostgreSQL (Nested Transactions)
+
+## ⚡ Résilience & Concurrence
+
+Le backend a été optimisé pour gérer les accès concurrents.
+
+### Implémentations
+
+- Configuration du pool SQLAlchemy
+- Gestion des IntegrityError (HTTP 409)
+- Savepoints PostgreSQL (Nested Transactions)
+- Synchronisation batch idempotente
+- Rollback automatique
+- Prévention des PendingRollbackError
+
+Ces optimisations garantissent une meilleure stabilité sous forte concurrence tout en restant compatibles avec une architecture Offline First.
+
 
 ## 📦 Stack technique
 
@@ -218,3 +299,18 @@ PostgreSQL 16
 | pwdlib (Argon2) | ≥ 0.2 |
 | python-jose | ≥ 3.3 |
 | pytest-asyncio | ≥ 0.23 |
+
+## 💡 Philosophie du projet
+
+BCX Finance ne cherche pas uniquement à enregistrer des transactions.
+
+Son objectif est de produire un historique financier fiable permettant à une PME africaine de démontrer sa capacité financière et de faciliter son accès au crédit.
+
+Toutes les décisions techniques ont été prises en privilégiant :
+
+- simplicité ;
+- robustesse ;
+- maintenabilité ;
+- évolutivité ;
+- sécurité ;
+- adaptation aux contraintes de faible bande passante.

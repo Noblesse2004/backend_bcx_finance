@@ -1,8 +1,9 @@
 from uuid import UUID
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import raise_not_found
+from app.core.exceptions import raise_conflict, raise_not_found
 from app.models.client import Client
 from app.repositories.business import BusinessRepository
 from app.repositories.client import ClientRepository
@@ -18,7 +19,11 @@ class ClientService:
         """Crée un client pour une entreprise."""
         await self._assert_business_owned(business_id, owner_id)
         client = Client(business_id=business_id, **data.model_dump())
-        client = await self.repo.save(client)
+        try:
+            client = await self.repo.save(client)
+        except IntegrityError:
+            await self.repo.session.rollback()
+            raise_conflict("Ce client existe déjà")
         return ClientResponse.model_validate(client)
 
     async def list(self, business_id: UUID, owner_id: UUID) -> list[ClientResponse]:
